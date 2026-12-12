@@ -57,7 +57,3 @@ The image also bundles a free-threaded CPython, so Python UDFs and the `python()
 ## Install with an agent
 
 If you use Claude Code or Codex, the `panargus-install` skill does all of the above - picks the right build, downloads, verifies, unpacks, starts the server, checks it answers, and prints a summary. It has an interactive mode that asks before choosing paths and ports, and a default mode that asks nothing.
-
-## Problems
-
-Something wrong with a **download** - a failing checksum, a missing file, a broken link - belongs in [Issues](https://github.com/Panargus/panargus-dist/issues) here. Anything about Panargus itself belongs with the product.
