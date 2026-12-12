@@ -1,85 +1,63 @@
 # Panargus downloads
 
-Public release downloads for **Panargus**: server binaries, the API gateway, checksums, and debug
-symbols. This repository carries release artifacts only - no source. It exists so that installing
-Panargus needs nothing but `curl`.
+Release downloads for **Panargus**. This repository carries binaries only - no source.
 
-> **Currently published: Linux x86-64 only.** macOS builds and the API gateway are not mirrored
-> here yet. See [Releases](https://github.com/Panargus/panargus-dist/releases) for what exists.
+> Currently published: **Linux x86-64**. macOS builds are not mirrored here yet.
 
-## Download
-
-Every release is published as a GitHub release, tagged `v<version>`. Versions are calendar-based -
-`v26.12.4.1` is the first release cut on 2026-12-04.
+## Install
 
 ```sh
-# the latest version string
-VERSION=$(curl -fsSL https://api.github.com/repos/Panargus/panargus-dist/releases/latest \
-          | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
+VERSION=v26.12.12.1
 
-# Linux x86-64 server
 curl -fL -O "https://github.com/Panargus/panargus-dist/releases/download/$VERSION/panargus-$VERSION-Linux-amd64.tar.gz"
 curl -fL -O "https://github.com/Panargus/panargus-dist/releases/download/$VERSION/SHA256SUMS-$VERSION.txt"
 
-sha256sum -c SHA256SUMS-$VERSION.txt
+sha256sum -c "SHA256SUMS-$VERSION.txt"
 tar -xzf "panargus-$VERSION-Linux-amd64.tar.gz"
-./panargus-*/bin/panargus server --version
+cd "panargus-$VERSION-Linux-amd64"
 ```
 
-**Always verify the checksum.** `SHA256SUMS-<version>.txt` covers every asset in that release.
+**Verify the checksum.** It is one command, and it is the only thing between you and a corrupted or substituted download.
 
-## What each asset is
+The archive is relocatable - untar it anywhere. Inside is `bin/panargus`, with `bin/panargus-server` and `bin/panargus-client` as symlinks to it. Nothing is installed system-wide and nothing needs root.
 
-| Asset | What it is |
-|---|---|
-| `panargus-<V>-Linux-amd64.tar.gz` | Linux x86-64 server. `bin/panargus`, with `bin/panargus-server` and `bin/panargus-client` as symlinks to it. The binary is stripped and carries a `.gnu_debuglink`. |
-| `SHA256SUMS-<V>.txt` | Checksums for the assets in that release |
-
-Not published in this repository yet: macOS server archives, the API gateway binaries, and the
-debug-symbol archives. They are produced for each build and can be mirrored here when wanted.
-
-The server tarball carries the **server alone**. Embedded Python - UDFs and the `python()` table
-function - needs an interpreter that this archive does not include; the container image bundles a
-free-threaded CPython 3.14.6 for that.
-
-### Container image
+To get the newest version instead of pinning one:
 
 ```sh
-docker pull ghcr.io/panargus/panargus:latest
+VERSION=$(curl -fsSL https://api.github.com/repos/Panargus/panargus-dist/releases/latest \
+          | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
 ```
 
-The image bundles the free-threaded CPython runtime, so it is the way to get embedded Python
-working without assembling an interpreter yourself.
-
-## Debug symbols
-
-Shipped binaries are **stripped**, so a core file or a profile is unreadable without the symbol
-archive from that exact build. Those archives are produced for every build but are not mirrored
-here; ask if you need the one matching a release. Each carries a `metadata.json` naming the build
-id a debugger matches on and the sha256 of the production binary it belongs to.
-
-The Linux binary records its build id, so you can always check which symbols belong to it:
+## Run it
 
 ```sh
-llvm-readelf -n ./bin/panargus | grep -i 'build id'
+./bin/panargus server
 ```
 
-## Container images
+Then, from another terminal:
 
-| Image | Tags |
-|---|---|
-| `ghcr.io/panargus/panargus` | `<version>`, `latest`, `<version>-debug`, `latest-debug` |
-| `ghcr.io/panargus/api-gateway` | `<version>`, `latest`, `<version>-debug`, `latest-debug` |
+```sh
+curl "http://localhost:8123/?query=SELECT%20version()"
+./bin/panargus-client --query "SELECT 1 + 1"
+```
 
-The `-debug` variants are the same production image with its symbols layered in.
+Two things to know before you run it anywhere real:
+
+- **It stores data in the directory you start it from**, creating `9000/`, `access/` and `preprocessed_configs/` there. Start it from the directory you want to keep, not from your home or a temp folder.
+- **Ports 9700 and 9800 listen on all interfaces** - they are how nodes find each other. The query ports 8123 and 9000 listen on loopback only. On a machine reachable from a network, firewall 9700 and 9800 unless you are forming a cluster, and set a cluster secret rather than keeping the default.
+
+## Docker
+
+```sh
+docker run --rm -p 8123:8123 -p 9000:9000 ghcr.io/panargus/panargus:latest
+```
+
+The image also bundles a free-threaded CPython, so Python UDFs and the `python()` table function work there. The tarball above is the server alone and does not include an interpreter.
 
 ## Install with an agent
 
-If you use Claude Code or Codex, the `panargus-install` skill does all of the above - platform
-detection, download, checksum, unpack, start, verify - and prints a summary. It also has an
-interactive mode that asks before choosing paths and ports.
+If you use Claude Code or Codex, the `panargus-install` skill does all of the above - picks the right build, downloads, verifies, unpacks, starts the server, checks it answers, and prints a summary. It has an interactive mode that asks before choosing paths and ports, and a default mode that asks nothing.
 
-## Reporting problems
+## Problems
 
-Issues with a **download** - a bad checksum, a missing asset, a broken link - belong
-[here](https://github.com/Panargus/panargus-dist/issues). Everything else belongs with the product.
+Something wrong with a **download** - a failing checksum, a missing file, a broken link - belongs in [Issues](https://github.com/Panargus/panargus-dist/issues) here. Anything about Panargus itself belongs with the product.
