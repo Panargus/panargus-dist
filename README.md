@@ -64,7 +64,3 @@ docker run --rm -p 8123:8123 -p 9000:9000 ghcr.io/panargus/panargus:latest
 ```
 
 The image bundles the same free-threaded CPython as the full archive.
-
-## Install with an agent
-
-If you use Claude Code or Codex, the `panargus-install` skill does all of the above - picks the right build, downloads, verifies, unpacks, starts the server, checks it answers, and prints a summary. It has an interactive mode that asks before choosing paths and ports, and a default mode that asks nothing.
