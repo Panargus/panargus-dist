@@ -2,26 +2,29 @@
 
 Release downloads for **Panargus**. This repository carries binaries only - no source.
 
-> Currently published: **Linux x86-64**. macOS builds are not mirrored here yet.
+> Published for **Linux x86-64** and **macOS (Apple silicon)**.
 
 ## Install
 
-Two archives per release. Take the **full** one unless you know you do not want Python:
+Two archives per platform. Take the **full** one unless you know you do not want Python:
 
 | Archive | Contains |
 |---|---|
-| `panargus-<version>-Linux-amd64-full.tar.gz` | server + a free-threaded CPython and the `clickhouse-connect` driver |
-| `panargus-<version>-Linux-amd64.tar.gz` | server only - smaller, but Python UDFs and `python()` will not start |
+| `panargus-<version>-<platform>-full.tar.gz` | server + a free-threaded CPython and the `clickhouse-connect` driver |
+| `panargus-<version>-<platform>.tar.gz` | server only - smaller, but Python UDFs and `python()` will not start |
+
+Platforms are `Linux-amd64` and `Darwin-arm64`.
 
 ```sh
 VERSION=v26.12.12.1
+PLATFORM=Linux-amd64          # or Darwin-arm64 on an Apple-silicon Mac
 
-curl -fL -O "https://github.com/Panargus/panargus-dist/releases/download/$VERSION/panargus-$VERSION-Linux-amd64-full.tar.gz"
+curl -fL -O "https://github.com/Panargus/panargus-dist/releases/download/$VERSION/panargus-$VERSION-$PLATFORM-full.tar.gz"
 curl -fL -O "https://github.com/Panargus/panargus-dist/releases/download/$VERSION/SHA256SUMS-$VERSION.txt"
 
-sha256sum -c "SHA256SUMS-$VERSION.txt" --ignore-missing
-tar -xzf "panargus-$VERSION-Linux-amd64-full.tar.gz"
-cd "panargus-$VERSION-Linux-amd64-full"
+shasum -a 256 -c "SHA256SUMS-$VERSION.txt" --ignore-missing   # sha256sum on Linux
+tar -xzf "panargus-$VERSION-$PLATFORM-full.tar.gz"
+cd "panargus-$VERSION-$PLATFORM-full"
 ```
 
 **Verify the checksum.** It is one command, and it is the only thing between you and a corrupted or substituted download.
