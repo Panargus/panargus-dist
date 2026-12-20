@@ -6,6 +6,17 @@ Release downloads for **Panargus**. This repository carries binaries only - no s
 
 ## Install
 
+One command, which picks the right archive for your machine, verifies its checksum and starts a
+server:
+
+```sh
+curl https://www.panargus.dev/ | sh
+```
+
+`PANARGUS_NO_START=1` downloads without starting it; `PANARGUS_VERSION=v26.12.20.1` pins a release.
+
+## Or take an archive yourself
+
 Two archives per platform. Take the **full** one unless you know you do not want Python:
 
 | Archive | Contains |
@@ -16,7 +27,7 @@ Two archives per platform. Take the **full** one unless you know you do not want
 Platforms are `Linux-amd64`, `Linux-arm64` and `Darwin-arm64`.
 
 ```sh
-VERSION=v26.12.12.1
+VERSION=v26.12.20.1
 PLATFORM=Linux-amd64          # or Linux-arm64, or Darwin-arm64 on an Apple-silicon Mac
 
 curl -fL -O "https://github.com/Panargus/panargus-dist/releases/download/$VERSION/panargus-$VERSION-$PLATFORM-full.tar.gz"
